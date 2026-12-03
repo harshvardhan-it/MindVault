@@ -23,6 +23,12 @@ def test_settings(tmp_path: Path) -> Settings:
         mongodb_database="mindvault_test",
         jwt_secret_key="test-jwt-secret-key-for-mindvault-suite",
         nvidia_api_key="",
+        github_client_id="",
+        github_client_secret="",
+        google_client_id="",
+        google_client_secret="",
+        linkedin_client_id="",
+        linkedin_client_secret="",
         upload_dir=str(tmp_path / "uploads"),
         max_upload_size_mb=5,
     )
