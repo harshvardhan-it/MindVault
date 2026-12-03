@@ -1,0 +1,1 @@
+"""MindVault FastAPI application package."""

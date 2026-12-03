@@ -1,0 +1,87 @@
+# MindVault
+
+**MindVault** is an AI-powered Personal Knowledge Management & Intelligence System designed to collect, store, understand, connect, search, and reason over your personal knowledge.
+
+`COLLECT -> STORE -> UNDERSTAND -> CONNECT -> SEARCH -> ANSWER`
+
+## Key Features
+
+- **Private Knowledge Vault (JWT + MongoDB Atlas):** Secure registration, login, and strict per-user data isolation.
+- **Multi-Source Capture:** Write markdown/text notes, upload PDF (`PyMuPDF`) and DOCX (`python-docx`) documents, and extract readable web pages safely with SSRF protections.
+- **NVIDIA NIM AI Integration:**
+  - Embeddings via `nvidia/nv-embedqa-e5-v5` (1024 dimensions, `passage` / `query` `input_type`).
+  - Grounded chat synthesis via `meta/llama-3.3-70b-instruct`.
+- **Semantic & Hybrid Search:** MongoDB Atlas `$vectorSearch` combined with keyword scoring via Reciprocal Rank Fusion (RRF), plus honest capability reporting if Atlas Vector Search is not configured.
+- **Grounded AI Research Assistant:** Answers questions strictly from your retrieved chunks with clickable `[Source N]` citations, conversation history, and prompt-injection guards.
+- **Interactive Knowledge Graph (`Cytoscape.js`):** Real connections built from shared tags, explicit `[[Title]]` / URL references, shared collections, and cosine similarity (`>= 0.78`).
+- **Official OAuth 2.0 Integrations:** Architecture and importers for GitHub, Google Drive, and LinkedIn (encrypted tokens with Fernet; honest `configuration_required` states when credentials are unset).
+
+## Technology Stack
+
+- **Frontend:** React, TypeScript, Vite, React Router, Cytoscape.js, custom CSS
+- **Backend:** Python 3.11, FastAPI, Pydantic, PyMongo, PyMuPDF, python-docx, BeautifulSoup4, httpx
+- **Database:** MongoDB Atlas (+ Atlas Vector Search)
+- **AI Provider:** NVIDIA NIM API (`https://integrate.api.nvidia.com/v1`)
+- **Deployment:** Render (Static Site for frontend, Web Service for backend)
+
+## Local Development
+
+### 1. Backend Setup
+
+```bash
+cd backend
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+cp ../.env.example .env
+# Edit .env with your MONGODB_URI, JWT_SECRET_KEY, and NVIDIA_API_KEY
+uvicorn app.main:app --reload --port 8000
+```
+
+Interactive OpenAPI documentation is available at `http://localhost:8000/docs`.
+
+### 2. Frontend Setup
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Running Tests
+
+```bash
+# Backend (Pytest + mongomock)
+cd backend
+.venv\Scripts\python.exe -m pytest -v
+
+# Frontend (Vitest + React Testing Library + Vite production build)
+cd frontend
+npm test
+npm run build
+```
+
+## Documentation
+
+- [01 — Project Planning & Feasibility](docs/01-project-planning.md)
+- [02 — Software Requirements Specification](docs/02-software-requirements.md)
+- [03 — System Architecture & UI/UX](docs/03-system-architecture.md)
+- [04 — Database Design](docs/04-database-design.md)
+- [05 — API Documentation](docs/05-api-documentation.md)
+- [06 — Implementation Progress](docs/06-implementation-progress.md)
+- [07 — Testing Report](docs/07-testing-report.md)
+- [08 — Deployment Guide](docs/08-deployment-guide.md)
+
+## Known Limitations
+
+- **MongoDB Atlas Vector Search:** True `$vectorSearch` requires a MongoDB Atlas cluster with the `vector_index` search index created on `document_chunks`. Non-Atlas deployments fall back to keyword search and display an explicit notice.
+- **NVIDIA API Allowance:** Embedding and chat features require a valid `NVIDIA_API_KEY` from `build.nvidia.com` and are subject to NVIDIA API account rate limits.
+- **LinkedIn API Restrictions:** Standard LinkedIn OAuth apps support OpenID Connect (`openid`, `profile`, `email`) only; general post/feed imports require approved enterprise LinkedIn Partner products.
+- **Render Ephemeral Filesystem:** Uploaded raw PDF/DOCX binaries stored locally on Render Web Service free instances are reset on redeploy; extracted text and vector chunks remain persisted in MongoDB Atlas.
