@@ -28,5 +28,5 @@
 - [x] External integration OAuth flows implemented honestly (`integration_service.py`, `IntegrationsPage.tsx`)
 - [x] User data is isolated (`test_user_data_isolation`)
 - [ ] Frontend and backend deployed live on Render (`render.yaml` and `docs/08-deployment-guide.md` prepared; requires user GitHub push + Render account + Atlas/NVIDIA credentials)
-- [x] Automated backend (12/12 Pytest) and frontend (3/3 Vitest + TypeScript/Vite build) checks pass
+- [x] Automated backend (13/13 Pytest) and frontend (3/3 Vitest + TypeScript/Vite build) checks pass
 - [x] `README.md` and technical documentation (`docs/01` through `docs/08`) complete

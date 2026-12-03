@@ -4,7 +4,7 @@
 
 | Suite | Command | Environment / Scope | Result |
 |---|---|---|---|
-| Backend API & Security (`Pytest`) | `cd backend; .venv\Scripts\python.exe -m pytest -v` | FastAPI `TestClient` + `mongomock` + mocked external `httpx` responses for NVIDIA & OAuth | **12 passed, 0 failed** (~7s) |
+| Backend API & Security (`Pytest`) | `cd backend; .venv\Scripts\python.exe -m pytest -v` | FastAPI `TestClient` + `mongomock` + mocked external `httpx` responses for NVIDIA & OAuth | **13 passed, 0 failed** (~10s) |
 | Frontend UI & Flows (`Vitest`) | `cd frontend; npm test` | `jsdom` + `@testing-library/react` + mocked `fetch` | **3 passed, 0 failed** (3.76s) |
 | Frontend Type Check & Production Bundle | `cd frontend; npm run build` | `tsc -b && vite build` | **Succeeded** (`dist/index.html`, CSS `8.88 kB`, JS `772.23 kB` in 6.26s) |
 
@@ -26,6 +26,8 @@
 4. **`test_graph_and_integrations.py`**
    - `test_knowledge_graph_real_relationships_and_empty_state`: Verifies empty graph on empty vault, real `shared_tag` and `explicit_reference` (`[[Title]]`) edges, and zero spurious edges on unrelated notes.
    - `test_integrations_honest_config_and_encrypted_oauth_flow`: Verifies `configuration_required` status when env vars are missing, `503` on unconfigured `/connect`, signed JWT OAuth state, Fernet-encrypted token persistence in MongoDB (no plaintext token stored), GitHub repo sync into `knowledge_items`, and clean disconnect.
+5. **`test_embedding_service_truncates_and_renormalizes`**
+   - Confirms an over-dimensional embedding is truncated to the configured index size and re-normalized to unit length, so vectors always match the Atlas index.
 
 ## 3. Frontend Test Coverage (`frontend/src/test/App.test.tsx`)
 
@@ -37,7 +39,7 @@ This suite is hermetic: app startup does not open a real connection in the `test
 
 ## 4. External Environment Verifications Pending User Credentials
 
-This environment has a `.env` with credentials, but no verified live services: the configured MongoDB Atlas cluster is unreachable from it (TLS handshake failure on all shards), no NVIDIA inference call has been executed, no OAuth client IDs are configured, and there is no Render CLI authentication:
+This environment has a `.env` with credentials, but no verified live services: the configured MongoDB Atlas cluster is unreachable from it (TLS handshake failure on all shards), `NVIDIA_API_KEY` is empty in both `.env` files so no inference call is possible yet, no OAuth client IDs are configured, and there is no Render CLI authentication:
 - Live MongoDB Atlas `$vectorSearch` index execution (`hybrid_vector` mode) has not yet been exercised against a live Atlas cluster.
 - Live NVIDIA NIM inference latency/quota behavior has not yet been exercised against `integrate.api.nvidia.com`.
 - Live Render deployment verification (`https://<service>.onrender.com`) must be run after pushing to GitHub and provisioning Render services per `docs/08-deployment-guide.md`.

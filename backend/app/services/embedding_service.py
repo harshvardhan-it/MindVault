@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import math
 import time
 from typing import Any, Literal, Optional
 
@@ -87,6 +88,8 @@ class EmbeddingService:
 
         all_vectors: list[list[float]] = []
         batch_size = 16
+        truncated = False
+        expected_dims = self.settings.nvidia_embedding_dimensions
         for idx in range(0, len(texts), batch_size):
             batch = texts[idx : idx + batch_size]
             payload: dict[str, Any] = {
@@ -104,7 +107,26 @@ class EmbeddingService:
                 vector = item.get("embedding")
                 if not isinstance(vector, list) or not vector:
                     raise NvidiaAPIError("NVIDIA embedding response contained an empty vector.")
-                all_vectors.append([float(v) for v in vector])
+                values = [float(v) for v in vector]
+                if len(values) < expected_dims:
+                    raise NvidiaAPIError(
+                        f"Embedding returned {len(values)} dimensions, expected at least {expected_dims}."
+                    )
+                if len(values) > expected_dims:
+                    # Model cards for dynamic-dimension models recommend truncating
+                    # to the target size and re-normalizing before cosine use.
+                    truncated = True
+                    values = values[:expected_dims]
+                norm = math.sqrt(sum(value * value for value in values))
+                if norm == 0:
+                    raise NvidiaAPIError("Embedding service returned a zero vector.")
+                all_vectors.append([value / norm for value in values])
+
+        if truncated:
+            logger.warning(
+                "Embeddings were truncated to %d dimensions and re-normalized.",
+                expected_dims,
+            )
 
         return all_vectors
 

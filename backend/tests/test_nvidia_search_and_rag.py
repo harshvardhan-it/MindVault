@@ -1,5 +1,6 @@
 """Tests for NVIDIA embedding/chat clients, semantic search, and grounded RAG."""
 
+import math
 from typing import Any
 
 import httpx
@@ -35,6 +36,20 @@ def test_embedding_service_handles_errors_without_leaking_key(monkeypatch: Any) 
     except NvidiaAPIError as exc:
         assert "nvapi-super-secret-test-key" not in exc.user_message
         assert "authentication failed" in exc.user_message.lower()
+
+
+def test_embedding_service_truncates_and_renormalizes(monkeypatch: Any) -> None:
+    cfg = Settings(nvidia_api_key="nvapi-test-key", nvidia_embedding_dimensions=8)
+    svc = EmbeddingService(settings=cfg)
+
+    def fake_post(self: httpx.Client, url: str, headers: dict, json: dict) -> httpx.Response:
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [3.0] * 20}]})
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    vector = svc.generate_embeddings(["hello"])[0]
+
+    assert len(vector) == 8
+    assert math.isclose(math.sqrt(sum(v * v for v in vector)), 1.0, rel_tol=1e-9)
 
 
 def test_search_honestly_reports_keyword_fallback_when_atlas_unavailable(client: TestClient) -> None:
