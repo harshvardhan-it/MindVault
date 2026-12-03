@@ -69,6 +69,17 @@ A ready-to-use `render.yaml` Blueprint is included at the repository root.
   - Environment Variable:
     - `VITE_API_URL=https://<your-backend-service>.onrender.com`
 
+### Two-pass deploy order (the two sides need each other's URL)
+
+1. Create the Atlas cluster and the `vector_index` (section 1).
+2. Deploy the **backend** with `MONGODB_URI`, `NVIDIA_API_KEY`, and `JWT_SECRET_KEY`. Leave `FRONTEND_ORIGIN` at its default for now — the frontend doesn't exist yet, so CORS can't be correct anyway.
+3. Copy the backend's URL (e.g. `https://mindvault-api.onrender.com`).
+4. Deploy the **frontend** with `VITE_API_URL` set to that backend URL. The build intentionally fails if this is empty, so it can't silently ship pointing at `localhost`.
+5. Copy the frontend's URL, set `FRONTEND_ORIGIN` on the backend to it, and redeploy the backend. CORS now matches the real origin.
+6. Run the production checklist below.
+
+If you use the Blueprint, both services are created together; set the two cross-references afterwards and trigger a redeploy of both. Changing `VITE_API_URL` requires a frontend rebuild because the value is baked in at build time.
+
 ## 4. Optional OAuth Integration Variables
 
 Configure only the providers you intend to enable:

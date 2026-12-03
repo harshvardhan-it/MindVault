@@ -4,6 +4,19 @@
 
 `COLLECT -> STORE -> UNDERSTAND -> CONNECT -> SEARCH -> ANSWER`
 
+## Status
+
+Verified locally:
+- Backend: **13/13 pytest** (~10s) — auth/isolation, documents, search/RAG, graph/integrations, and embedding dimension handling.
+- Frontend: **3/3 Vitest**, TypeScript check, and production build.
+
+Not verified live (no credentials in this environment):
+- NVIDIA inference (`NVIDIA_API_KEY` is empty locally).
+- Atlas `$vectorSearch` (no reachable Atlas cluster/search index here).
+- Live Render deployment.
+
+Exact commands and results: [docs/07-testing-report.md](docs/07-testing-report.md).
+
 ## Key Features
 
 - **Private Knowledge Vault (JWT + MongoDB Atlas):** Secure registration, login, and strict per-user data isolation.
@@ -67,6 +80,17 @@ cd frontend
 npm test
 npm run build
 ```
+
+### Live NVIDIA check (optional)
+
+Requires `NVIDIA_API_KEY` in `backend/.env`:
+
+```bash
+cd backend
+.venv\Scripts\python.exe scripts/live_check.py
+```
+
+It prints the configured models, the returned embedding dimension (must match your Atlas index size), and whether chat responds. It does not touch MongoDB.
 
 ## Documentation
 
