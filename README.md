@@ -22,8 +22,8 @@ Exact commands and results: [docs/07-testing-report.md](docs/07-testing-report.m
 - **Private Knowledge Vault (JWT + MongoDB Atlas):** Secure registration, login, and strict per-user data isolation.
 - **Multi-Source Capture:** Write markdown/text notes, upload PDF (`PyMuPDF`) and DOCX (`python-docx`) documents, and extract readable web pages safely with SSRF protections.
 - **NVIDIA NIM AI Integration:**
-  - Embeddings via `nvidia/nv-embedqa-e5-v5` (1024 dimensions, `passage` / `query` `input_type`).
-  - Grounded chat synthesis via `meta/llama-3.3-70b-instruct`.
+  - Embeddings via `nvidia/nemotron-3.5-embed-1b` (2048-dim native, truncated and re-normalized to the 1024-dim Atlas index; `passage` / `query` `input_type`).
+  - Grounded chat synthesis via `nvidia/nemotron-3.5-bolt-e4b`.
 - **Semantic & Hybrid Search:** MongoDB Atlas `$vectorSearch` combined with keyword scoring via Reciprocal Rank Fusion (RRF), plus honest capability reporting if Atlas Vector Search is not configured.
 - **Grounded AI Research Assistant:** Answers questions strictly from your retrieved chunks with clickable `[Source N]` citations, conversation history, and prompt-injection guards.
 - **Interactive Knowledge Graph (`Cytoscape.js`):** Real connections built from shared tags, explicit `[[Title]]` / URL references, shared collections, and cosine similarity (`>= 0.78`).

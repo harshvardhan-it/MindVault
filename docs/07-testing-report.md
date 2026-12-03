@@ -37,9 +37,9 @@
 
 This suite is hermetic: app startup does not open a real connection in the `test` environment, and every test injects a `mongomock` database, so results no longer depend on MongoDB Atlas being reachable.
 
-## 4. External Environment Verifications Pending User Credentials
+## 4. Remaining External Verifications
 
-This environment has a `.env` with credentials, but no verified live services: the configured MongoDB Atlas cluster is unreachable from it (TLS handshake failure on all shards), `NVIDIA_API_KEY` is empty in both `.env` files so no inference call is possible yet, no OAuth client IDs are configured, and there is no Render CLI authentication:
+NVIDIA NIM inference is now verified locally (`scripts/live_check.py`: embedding OK at 1024 dims after truncation, chat OK) with `nvidia/nemotron-3.5-embed-1b` and `nvidia/nemotron-3.5-bolt-e4b`. Still unverified: the configured Atlas cluster is unreachable from this environment (TLS handshake failure on all shards), no OAuth client IDs are configured, and there is no Render CLI authentication:
 - Live MongoDB Atlas `$vectorSearch` index execution (`hybrid_vector` mode) has not yet been exercised against a live Atlas cluster.
-- Live NVIDIA NIM inference latency/quota behavior has not yet been exercised against `integrate.api.nvidia.com`.
+- Live NVIDIA NIM latency/quota under repeated calls has not yet been exercised (a single embedding + chat call succeeded).
 - Live Render deployment verification (`https://<service>.onrender.com`) must be run after pushing to GitHub and provisioning Render services per `docs/08-deployment-guide.md`.

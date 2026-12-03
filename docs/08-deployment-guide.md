@@ -34,8 +34,10 @@
 
 1. Sign in to [build.nvidia.com](https://build.nvidia.com) and generate an API key (`nvapi-...`).
 2. Verify access to:
-   - Embedding model: `nvidia/nv-embedqa-e5-v5` (1024 dims)
-   - Chat model: `meta/llama-3.3-70b-instruct`
+   - Embedding model: `nvidia/nemotron-3.5-embed-1b` (2048-dim native; the app truncates to the 1024-dim Atlas index and re-normalizes)
+   - Chat model: `nvidia/nemotron-3.5-bolt-e4b`
+
+   > The older `nv-embedqa-e5-v5` / `llama-3.3-70b-instruct` models were retired by NVIDIA in Aug 2026 and return HTTP 410. If you see that error, update these two names.
 
 ## 3. Deploy to Render (Blueprint or Manual)
 
@@ -58,8 +60,8 @@ A ready-to-use `render.yaml` Blueprint is included at the repository root.
     - `MONGODB_VECTOR_INDEX_NAME=vector_index`
     - `JWT_SECRET_KEY` (strong random value)
     - `NVIDIA_API_KEY`
-    - `NVIDIA_CHAT_MODEL=meta/llama-3.3-70b-instruct`
-    - `NVIDIA_EMBEDDING_MODEL=nvidia/nv-embedqa-e5-v5`
+    - `NVIDIA_CHAT_MODEL=nvidia/nemotron-3.5-bolt-e4b`
+    - `NVIDIA_EMBEDDING_MODEL=nvidia/nemotron-3.5-embed-1b`
     - `FRONTEND_ORIGIN=https://<your-static-site>.onrender.com`
 - **Frontend Static Site (`mindvault-web`):**
   - Root Directory: `frontend`

@@ -123,7 +123,7 @@ class EmbeddingService:
                 all_vectors.append([value / norm for value in values])
 
         if truncated:
-            logger.warning(
+            logger.info(
                 "Embeddings were truncated to %d dimensions and re-normalized.",
                 expected_dims,
             )

@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     # NVIDIA NIM API
     nvidia_api_key: str = ""
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    nvidia_chat_model: str = "meta/llama-3.3-70b-instruct"
-    nvidia_embedding_model: str = "nvidia/nv-embedqa-e5-v5"
+    nvidia_chat_model: str = "nvidia/nemotron-3.5-bolt-e4b"
+    nvidia_embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
     nvidia_embedding_dimensions: int = 1024
     nvidia_embedding_version: str = "v1"
     nvidia_request_timeout_seconds: int = 45

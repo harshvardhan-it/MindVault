@@ -1,5 +1,7 @@
 # MindVault — Phase 1: Project Planning & Feasibility Analysis
 
+> **Update (Dec 2026):** the model names in this planning doc reflect the original design. NVIDIA retired `nv-embedqa-e5-v5` and `llama-3.3-70b-instruct` in Aug 2026; the app now uses `nvidia/nemotron-3.5-embed-1b` and `nvidia/nemotron-3.5-bolt-e4b` (see README and docs/08).
+
 ## 1. Project Overview
 
 **MindVault** is an AI-powered Personal Knowledge Management (PKM) and intelligence system designed to collect, store, understand, connect, search, and reason over a user's scattered personal knowledge.
