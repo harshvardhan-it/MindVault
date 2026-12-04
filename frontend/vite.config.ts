@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   if (mode === "production" && !env.VITE_API_URL) {
     throw new Error(
       "VITE_API_URL is required for a production build. Set it to the backend URL " +
-        "(e.g. https://mindvault-api.onrender.com), or use `npm run dev` for local development."
+        "(e.g. https://mindvault-api-app.onrender.com), or use `npm run dev` for local development."
     );
   }
 

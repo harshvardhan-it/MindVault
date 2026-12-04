@@ -1,4 +1,4 @@
-# MindVault — Phase 7: Testing & Quality Assurance Report
+# MindVault — Testing, QA & Live Deployment Verification
 
 ## 1. Execution Summary
 
@@ -37,9 +37,15 @@
 
 This suite is hermetic: app startup does not open a real connection in the `test` environment, and every test injects a `mongomock` database, so results no longer depend on MongoDB Atlas being reachable.
 
-## 4. Remaining External Verifications
+## 4. External Verifications
 
-NVIDIA NIM inference is now verified locally (`scripts/live_check.py`: embedding OK at 1024 dims after truncation, chat OK) with `nvidia/nemotron-3.5-embed-1b` and `nvidia/nemotron-3.5-bolt-e4b`. Still unverified: the configured Atlas cluster is unreachable from this environment (TLS handshake failure on all shards), no OAuth client IDs are configured, and there is no Render CLI authentication:
-- Live MongoDB Atlas `$vectorSearch` index execution (`hybrid_vector` mode) has not yet been exercised against a live Atlas cluster.
-- Live NVIDIA NIM latency/quota under repeated calls has not yet been exercised (a single embedding + chat call succeeded).
-- Live Render deployment verification (`https://<service>.onrender.com`) must be run after pushing to GitHub and provisioning Render services per `docs/08-deployment-guide.md`.
+NVIDIA NIM inference is verified locally (`scripts/live_check.py`: embedding OK at 1024 dims after truncation, chat OK) with `nvidia/nemotron-3.5-embed-1b` and `nvidia/nemotron-3.5-bolt-e4b`, and in the live deployment.
+
+### Live Deployment Verification — 2026-12-04
+
+- Backend `https://mindvault-api-app.onrender.com/api/health` returns `{"status":"ok","app":"MindVault","database_connected":true,"nvidia_configured":true}`.
+- CORS preflight and GET with `Origin: https://mindvault-web-app.onrender.com` return 200 and the matching `Access-Control-Allow-Origin`.
+- Frontend `https://mindvault-web-app.onrender.com/`, `/add`, and `/assistant` return 200 HTML; the SPA rewrite works and the built JS references the new backend.
+- Full E2E with a fresh test user: register 201, login 200, `/api/auth/me` 200, note 201, assistant ask 200 with `grounded: true`, `search_mode: hybrid_vector`, one matching source, and an answer containing `[Source 1]`. The note and conversation were cleaned up; the temporary test account remains in the deployment.
+
+Remaining limitations: the live deployment does not configure OAuth provider credentials (GitHub/Google/LinkedIn show `configuration_required` until client IDs/redirect URIs are added); raw uploaded file binaries are ephemeral on the free Render web service (extracted text and vector chunks persist in Atlas); LinkedIn standard apps only expose OpenID Connect identity.

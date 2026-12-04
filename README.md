@@ -4,18 +4,27 @@
 
 `COLLECT -> STORE -> UNDERSTAND -> CONNECT -> SEARCH -> ANSWER`
 
+## About
+
+MindVault turns your personal notes, PDFs, DOCX files, and web pages into a searchable, connected knowledge base. MongoDB Atlas Vector Search powers semantic retrieval; hybrid keyword + vector search ranks the results; and the NVIDIA assistant answers only from retrieved chunks with `[Source N]` citations. The frontend is React 19 + TypeScript; the backend is FastAPI; data is isolated per user. Optional GitHub, Google Drive, and LinkedIn OAuth integrations are implemented with explicit `configuration_required` states when credentials are not configured.
+
 ## Status
 
-Verified locally:
+Live on Render (project `MindVault App` / Production):
+- Frontend: https://mindvault-web-app.onrender.com
+- Backend API: https://mindvault-api-app.onrender.com
+- Backend health: `{"status":"ok","app":"MindVault","database_connected":true,"nvidia_configured":true}`
+- Verified 2026-12-04: CORS with the frontend origin, SPA routes `/`, `/add`, `/assistant`, and a full register/login/note/assistant E2E (`grounded: true`, `hybrid_vector`, one matching source, `[Source 1]`). Test note and conversation were cleaned up.
+
+Live services:
+- `mindvault-api-app` — Free web service, root `backend`, health `/health`
+- `mindvault-web-app` — Free static site, root `frontend`, publish `dist`, SPA rewrite `/* -> /index.html`
+
+Local checks:
 - Backend: **13/13 pytest** (~10s) — auth/isolation, documents, search/RAG, graph/integrations, and embedding dimension handling.
 - Frontend: **3/3 Vitest**, TypeScript check, and production build.
 
-Not verified live (no credentials in this environment):
-- NVIDIA inference (`NVIDIA_API_KEY` is empty locally).
-- Atlas `$vectorSearch` (no reachable Atlas cluster/search index here).
-- Live Render deployment.
-
-Exact commands and results: [docs/07-testing-report.md](docs/07-testing-report.md).
+Details: [docs/07-testing-report.md](docs/07-testing-report.md).
 
 ## Key Features
 
@@ -35,7 +44,7 @@ Exact commands and results: [docs/07-testing-report.md](docs/07-testing-report.m
 - **Backend:** Python 3.11, FastAPI, Pydantic, PyMongo, PyMuPDF, python-docx, BeautifulSoup4, httpx
 - **Database:** MongoDB Atlas (+ Atlas Vector Search)
 - **AI Provider:** NVIDIA NIM API (`https://integrate.api.nvidia.com/v1`)
-- **Deployment:** Render (Static Site for frontend, Web Service for backend)
+- **Deployment:** Render project `MindVault App` (Production) — static site for the frontend, web service for the backend
 
 ## Local Development
 

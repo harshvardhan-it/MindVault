@@ -1,6 +1,9 @@
+# Optional Blueprint reference. The live app runs as a manual Render project ("MindVault App").
+# The old Blueprint instance has been retired.
+
 services:
   - type: web
-    name: mindvault-api
+    name: mindvault-api-app
     runtime: python
     plan: free
     rootDir: backend
@@ -30,7 +33,7 @@ services:
         sync: false
 
   - type: web
-    name: mindvault-web
+    name: mindvault-web-app
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
