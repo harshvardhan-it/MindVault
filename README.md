@@ -52,15 +52,13 @@ Details: [docs/07-testing-report.md](docs/07-testing-report.md).
 
 ```bash
 cd backend
+
 python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-# source .venv/bin/activate
+
+.\.venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
-cp ../.env.example .env
-# Edit .env with your MONGODB_URI, JWT_SECRET_KEY, and NVIDIA_API_KEY
+
 uvicorn app.main:app --reload --port 8000
 ```
 
