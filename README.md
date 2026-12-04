@@ -59,6 +59,15 @@ python -m venv .venv
 
 pip install -r requirements.txt
 
+# One-time: create backend/.env from the example.
+# Windows PowerShell:
+Copy-Item ..\.env.example .env
+# macOS/Linux/Git Bash:
+# cp ../.env.example .env
+
+# Edit .env and set MONGODB_URI, JWT_SECRET_KEY, and NVIDIA_API_KEY.
+# Do not rerun the Copy-Item/cp line after editing; it overwrites your values.
+
 uvicorn app.main:app --reload --port 8000
 ```
 
