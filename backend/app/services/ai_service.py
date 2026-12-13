@@ -1,6 +1,7 @@
 """Grounded RAG AI Assistant service using NVIDIA NIM Chat Completions."""
 
 import logging
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -12,7 +13,7 @@ from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.config import Settings
-from app.database import CONVERSATIONS_COL, KNOWLEDGE_ITEMS_COL
+from app.database import CONVERSATIONS_COL, DOCUMENT_CHUNKS_COL, KNOWLEDGE_ITEMS_COL
 from app.schemas.assistant import (
     AskResponse,
     ConversationDetail,
@@ -20,6 +21,7 @@ from app.schemas.assistant import (
     MessageResponse,
     SourceReference,
 )
+from app.schemas.search import SearchHit
 from app.services.embedding_service import EmbeddingService, NvidiaAPIError
 from app.services.search_service import search_knowledge
 from app.utils.validators import parse_object_id
@@ -107,6 +109,56 @@ class ChatService:
         raise NvidiaAPIError("NVIDIA AI service failed after retries.", 502)
 
 
+_LIST_INTENT_RE = re.compile(r"\b(project|projects|portfolio)\b", re.I)
+_DETAIL_INTENT_RE = re.compile(r"\b(which|how many|does|is the|are the|what does)\b", re.I)
+
+
+def _is_list_question(question: str) -> bool:
+    """True for 'list/show/tell me my projects' style questions."""
+    return bool(_LIST_INTENT_RE.search(question)) and not _DETAIL_INTENT_RE.search(question)
+
+
+def _github_catalog_hits(db: Database, user_id: ObjectId, limit: int = 15) -> list[SearchHit]:
+    """One compact entry per saved GitHub repo so list questions can enumerate all of them."""
+    hits: list[SearchHit] = []
+    items = list(
+        db[KNOWLEDGE_ITEMS_COL]
+        .find({"user_id": user_id, "type": "github"})
+        .sort("title", 1)
+        .limit(limit)
+    )
+    for item in items:
+        chunk = db[DOCUMENT_CHUNKS_COL].find_one(
+            {"knowledge_item_id": item["_id"]}, {"chunk_text": 1}
+        )
+        text = (chunk or {}).get("chunk_text")
+        if not text:
+            continue
+        hits.append(
+            SearchHit(
+                knowledge_item_id=str(item["_id"]),
+                title=item["title"],
+                type=item["type"],
+                tags=item.get("tags", []),
+                excerpt=text.strip()[:400],
+                score=0.5,
+                matched_by="keyword",
+                created_at=item.get("created_at"),
+            )
+        )
+    return hits
+
+
+def _with_github_catalog(
+    db: Database, user_id: ObjectId, results: list[SearchHit]
+) -> list[SearchHit]:
+    seen = {hit.knowledge_item_id for hit in results}
+    extra = [
+        hit for hit in _github_catalog_hits(db, user_id) if hit.knowledge_item_id not in seen
+    ]
+    return (list(results) + extra)[:15]
+
+
 def ask_assistant(
     db: Database,
     user_id: ObjectId,
@@ -156,7 +208,11 @@ def ask_assistant(
         embedding_service=embedding_service,
     )
 
-    if not search_resp.results:
+    results = search_resp.results
+    if _is_list_question(clean_question):
+        results = _with_github_catalog(db, user_id, results)
+
+    if not results:
         answer = (
             "I searched your saved MindVault knowledge, but none of your current items matched this question "
             "closely enough to provide a grounded answer. Try rephrasing or adding relevant notes/documents."
@@ -182,11 +238,11 @@ def ask_assistant(
             excerpt=hit.excerpt,
             score=hit.score,
         )
-        for hit in search_resp.results
+        for hit in results
     ]
 
     context_blocks = []
-    for idx, hit in enumerate(search_resp.results, start=1):
+    for idx, hit in enumerate(results, start=1):
         tags_str = ", ".join(hit.tags) if hit.tags else "none"
         context_blocks.append(
             f"[Source {idx}] Title: {hit.title} | Type: {hit.type} | Tags: {tags_str}\n"

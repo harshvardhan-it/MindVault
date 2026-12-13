@@ -166,7 +166,9 @@ def rebuild_user_graph(db: Database, user_id: ObjectId) -> GraphResponse:
                     "Direct [[title]] or URL reference",
                 )
 
-    # 2. Semantic similarity edges (strict threshold >= 0.78, top-3 per node)
+    # 2. Semantic similarity edges (threshold 0.60, top-3 per node).
+    # 0.60 was chosen from real vault data: same-subject notes cluster at
+    # 0.60-0.70 cosine, unrelated items fall to 0.45 or below.
     semantic_candidates: dict[ObjectId, list[tuple[float, ObjectId]]] = defaultdict(list)
     embedded_ids = list(centroid_by_item.keys())
     for i in range(len(embedded_ids)):
@@ -174,7 +176,7 @@ def rebuild_user_graph(db: Database, user_id: ObjectId) -> GraphResponse:
         for j in range(i + 1, len(embedded_ids)):
             id_b = embedded_ids[j]
             sim = _cosine_similarity(centroid_by_item[id_a], centroid_by_item[id_b])
-            if sim >= 0.78:
+            if sim >= 0.60:
                 semantic_candidates[id_a].append((sim, id_b))
                 semantic_candidates[id_b].append((sim, id_a))
 

@@ -30,14 +30,14 @@ export function GraphPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await mindvaultApi.getGraph(relFilter);
+      const data = await mindvaultApi.getGraph();
       setGraph(data);
     } catch (err) {
       setError(extractErrorMessage(err, "Could not load knowledge graph."));
     } finally {
       setLoading(false);
     }
-  }, [relFilter]);
+  }, []);
 
   useEffect(() => {
     void loadGraph();
@@ -57,25 +57,28 @@ export function GraphPage() {
     }
   };
 
-  const filteredElements = useMemo(() => {
-    if (!graph) return { nodes: [] as GraphNode[], edges: [] as GraphEdge[] };
+  const visibleNodes = useMemo(() => {
+    if (!graph) return [] as GraphNode[];
     const q = searchTerm.trim().toLowerCase();
-    const matchingNodes = q
+    return q
       ? graph.nodes.filter(
           (n) =>
             n.label.toLowerCase().includes(q) ||
             n.tags.some((t) => t.toLowerCase().includes(q))
         )
       : graph.nodes;
-    const nodeIdSet = new Set(matchingNodes.map((n) => n.id));
-    const matchingEdges = graph.edges.filter(
-      (e) => nodeIdSet.has(e.source) && nodeIdSet.has(e.target)
-    );
-    return { nodes: matchingNodes, edges: matchingEdges };
   }, [graph, searchTerm]);
 
+  const visibleEdges = useMemo(() => {
+    if (!graph) return [] as GraphEdge[];
+    const nodeIdSet = new Set(visibleNodes.map((n) => n.id));
+    return graph.edges.filter(
+      (e) => nodeIdSet.has(e.source) && nodeIdSet.has(e.target)
+    );
+  }, [graph, visibleNodes]);
+
   useEffect(() => {
-    if (!containerRef.current || filteredElements.nodes.length === 0) {
+    if (!containerRef.current || visibleNodes.length === 0) {
       if (cyRef.current) {
         cyRef.current.destroy();
         cyRef.current = null;
@@ -84,14 +87,14 @@ export function GraphPage() {
     }
 
     const elements = [
-      ...filteredElements.nodes.map((n) => ({
+      ...visibleNodes.map((n) => ({
         data: {
           id: n.id,
-          label: n.label.length > 28 ? `${n.label.slice(0, 26)}…` : n.label,
+          label: n.label,
           node_type: n.node_type,
         },
       })),
-      ...filteredElements.edges.map((e) => ({
+      ...visibleEdges.map((e) => ({
         data: {
           id: e.id,
           source: e.source,
@@ -114,10 +117,12 @@ export function GraphPage() {
             color: "#202722",
             "font-family": "Inter, sans-serif",
             "font-size": "11px",
+            "text-wrap": "wrap",
+            "text-max-width": "120px",
             "text-valign": "bottom",
-            "text-margin-y": 6,
-            width: 24,
-            height: 24,
+            "text-margin-y": 8,
+            width: 26,
+            height: 26,
             "border-width": 2,
             "border-color": "#E8EEE6",
           },
@@ -155,14 +160,21 @@ export function GraphPage() {
       ],
       layout: {
         name: "cose",
-        padding: 36,
+        padding: 60,
+        spacingFactor: 1.6,
+        nodeDimensionsIncludeLabels: true,
+        avoidOverlap: true,
+        idealEdgeLength: 110,
+        nodeRepulsion: () => 12000,
+        randomize: false,
         animate: false,
+        fit: true,
       },
     });
 
     cy.on("tap", "node", (evt) => {
       const nodeId = evt.target.id();
-      const found = filteredElements.nodes.find((n) => n.id === nodeId) || null;
+      const found = visibleNodes.find((n) => n.id === nodeId) || null;
       setSelectedNode(found);
     });
 
@@ -171,7 +183,19 @@ export function GraphPage() {
       cy.destroy();
       cyRef.current = null;
     };
-  }, [filteredElements]);
+  }, [visibleNodes, visibleEdges]);
+
+  // Highlight the selected relationship type in place — never re-layout,
+  // so every relationship view shows the same graph in the same positions.
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.edges().forEach((edge) => {
+      const match =
+        relFilter === "" || edge.data("relationship_type") === relFilter;
+      edge.style({ opacity: match ? 1 : 0.12 });
+    });
+  }, [relFilter, graph]);
 
   const connectedEdges = useMemo(() => {
     if (!selectedNode || !graph) return [];
@@ -225,7 +249,8 @@ export function GraphPage() {
         </select>
         {graph && (
           <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
-            {filteredElements.nodes.length} nodes · {filteredElements.edges.length} edges
+            {visibleNodes.length} nodes · {visibleEdges.length} edges
+            {relFilter ? ` · ${REL_LABELS[relFilter]}` : ""}
           </span>
         )}
       </div>
