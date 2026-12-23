@@ -36,7 +36,7 @@ export function AuthPage() {
     <div className="mv-auth-wrap">
       <div className="mv-auth-card">
         <div className="mv-brand" style={{ padding: "0 0 18px" }}>
-          <span className="mv-brand-mark">M</span>
+          <img src="/assets/logo.png" alt="" className="mv-brand-logo" />
           <div>
             <div className="mv-brand-name">MindVault</div>
             <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>

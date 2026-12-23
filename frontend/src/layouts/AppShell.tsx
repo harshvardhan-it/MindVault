@@ -30,7 +30,7 @@ export function AppShell() {
     <div className="mv-shell">
       <header className="mv-mobile-bar">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="mv-brand-mark">M</span>
+          <img src="/assets/logo.png" alt="" className="mv-brand-logo" />
           <span className="mv-brand-name">MindVault</span>
         </div>
         <button
@@ -47,7 +47,7 @@ export function AppShell() {
       <aside className={`mv-sidebar ${drawerOpen ? "open" : ""}`}>
         <div>
           <div className="mv-brand">
-            <span className="mv-brand-mark">M</span>
+            <img src="/assets/logo.png" alt="" className="mv-brand-logo" />
             <span className="mv-brand-name">MindVault</span>
           </div>
 

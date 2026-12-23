@@ -109,6 +109,14 @@ select {
   font-size: 0.9rem;
 }
 
+.mv-brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: contain;
+  display: block;
+}
+
 .mv-brand-name {
   font-family: var(--font-heading);
   font-weight: 700;
