@@ -1,5 +1,9 @@
 # MindVault
 
+<p align="center">
+  <img src="docs/assets/logo.png" alt="MindVault logo" width="240">
+</p>
+
 **MindVault** is an AI-powered Personal Knowledge Management & Intelligence System designed to collect, store, understand, connect, search, and reason over your personal knowledge.
 
 `COLLECT -> STORE -> UNDERSTAND -> CONNECT -> SEARCH -> ANSWER`
