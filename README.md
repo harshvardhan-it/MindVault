@@ -8,6 +8,8 @@
 
 `COLLECT -> STORE -> UNDERSTAND -> CONNECT -> SEARCH -> ANSWER`
 
+**Instagram project post:** [View on Instagram](https://www.instagram.com/p/DhHsai6R9Dv/)
+
 ## About
 
 MindVault turns your personal notes, PDFs, DOCX files, and web pages into a searchable, connected knowledge base. MongoDB Atlas Vector Search powers semantic retrieval; hybrid keyword + vector search ranks the results; and the NVIDIA assistant answers only from retrieved chunks with `[Source N]` citations. The frontend is React 19 + TypeScript; the backend is FastAPI; data is isolated per user. Optional GitHub, Google Drive, and LinkedIn OAuth integrations are implemented with explicit `configuration_required` states when credentials are not configured.
